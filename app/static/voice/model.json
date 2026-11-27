@@ -1,0 +1,25 @@
+{
+  "model": "vosk-model-small-ru-0.22",
+  "license": "Apache-2.0",
+  "source": "https://alphacephei.com/vosk/models",
+  "runtime": "vosk-browser@0.0.8",
+  "runtime_integrity": "sha512-df9MuChirUGKxP/+4k8tBV6hJOic8IRdJXv64+ET0Ue5CddOzLZINiHOWCka765gBzHJWNtQKgaYakS0FXZIJA==",
+  "total_bytes": 46105986,
+  "parts": [
+    {
+      "url": "/static/voice/vosk-ru-0.22.d289a515fbbf.part01",
+      "bytes": 16777216,
+      "sha256": "d289a515fbbf89fb490982bf337a5dd7f9554faf23860ec8d690c43637c5d978"
+    },
+    {
+      "url": "/static/voice/vosk-ru-0.22.b3d6c8f2fa13.part02",
+      "bytes": 16777216,
+      "sha256": "b3d6c8f2fa13d69060246f2f8e4a2cf26bb3f3197d8e5056e598197f0f239cfc"
+    },
+    {
+      "url": "/static/voice/vosk-ru-0.22.f0e2046e5773.part03",
+      "bytes": 12551554,
+      "sha256": "f0e2046e5773041ff8de58fea825b455c75b36f770368febc60ee89b44fb58f4"
+    }
+  ]
+}

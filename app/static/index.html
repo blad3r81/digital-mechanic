@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#181818"><meta name="description" content="Диагностика двигателя, руководства и заявка на дефектовку. Прототип на синтетических данных."><meta name="robots" content="noindex"><title>Цифровой механик</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/interaction.css"><script src="/static/free_voice.js" defer></script><script src="/static/app.js" defer></script><link rel="stylesheet" href="/static/film.css"><script src="/static/film.js" defer></script></head>
+<body>
+<a class="skip" href="#main">К рабочей области</a>
+<div class="shell">
+ <aside class="sidebar" id="sidebar" aria-label="История разговоров">
+  <button class="icon-button mobile-only" id="sidebar-close" aria-label="Закрыть историю">×</button><a class="brand" href="/" aria-label="Цифровой механик, начало"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 11h10l5 9-5 9H6l5-9zm17 0h11l-5 9 5 9H23l-5-9z"/></svg><span>Цифровой<br>механик</span></a>
+  <button class="new-chat" id="new-chat"><span aria-hidden="true">＋</span> Новый разговор</button>
+  <p class="eyebrow">РАЗГОВОРЫ</p><nav id="history" aria-label="Диалоги"><p class="empty">Здесь будет ваша история разговоров</p></nav>
+  <div class="sidebar-bottom"><div class="mode"><span class="test-indicator"></span> Стенд НейроДВС</div><p>Синтетические данные · Mock API</p><button class="quiet" id="privacy">Хранение данных</button></div>
+ </aside>
+ <main id="main">
+  <header class="topbar"><button class="icon-button mobile-only" id="menu" aria-label="Открыть историю" aria-expanded="false">☰</button><span class="breadcrumb">Рабочее место механика</span><span class="connection" id="connection">Проверяем подключение</span><button class="quiet" id="voice-settings">Голос</button></header>
+  <section class="workspace">
+   <section id="welcome" class="welcome welcome-film">
+    <div class="intro-journey" id="intro-journey"><div class="intro-stage" id="intro-stage">
+      <img class="film-poster" src="/static/media/mechanic-workshop-poster.jpg" alt="" aria-hidden="true">
+      <video id="hero-video" class="hero-video" muted playsinline preload="none" poster="/static/media/mechanic-workshop-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/static/media/mechanic-workshop.mp4" type="video/mp4"></video>
+      <div class="film-shade" aria-hidden="true"></div>
+      <div class="film-topline"><span>Двигатель. Документация. Решение.</span><button id="video-motion" class="motion-toggle" type="button" aria-pressed="false">Выключить движение</button></div>
+      <div class="intro-copy"><p class="eyebrow">ЦИФРОВОЙ АВАТАР / МЕХАНИК</p><h1>Услышать. <br>Разобраться. <br><span>Действовать.</span></h1><p class="intro-lede">От результата проверки двигателя <br>до понятного следующего шага.</p><button id="enter-work" class="enter-work" type="button">Выбрать задачу <span aria-hidden="true">↗</span></button></div>
+      <div class="intro-bottom"><div class="scroll-cue"><span>Прокрутите вниз</span><div class="film-progress" aria-hidden="true"><i id="film-progress"></i></div></div><div class="film-phase"><span id="film-phase-number">01</span><p id="film-phase-text">Получить результат проверки</p></div></div>
+      <a class="film-credit" href="https://www.pexels.com/video/mechanic-fixing-a-truck-6685022/" target="_blank" rel="noopener noreferrer">Видео: Gustavo Fring / Pexels</a>
+    </div></div>
+    <section class="task-section" id="task-cards" aria-labelledby="task-heading"><div class="task-heading"><span class="eyebrow">РАБОЧЕЕ МЕСТО</span><h2 id="task-heading">С чего начнём?</h2><p>Выберите задачу. Транспорт и проверку можно изменить в разговоре.</p></div>
+    <div class="scenario-grid" aria-label="Начать сценарий">
+      <button class="scenario" data-scenario="anomaly"><span class="scenario-tag">01 / ДИАГНОСТИКА</span><h2>Разобраться <br>с отклонением</h2><span class="scenario-detail">Результат проверки, источники <br>и заявка на дефектовку</span><span class="tile-icon" aria-hidden="true">↗</span></button>
+      <button class="scenario" data-scenario="manual"><span class="scenario-tag">02 / РУКОВОДСТВА</span><h2>Найти ответ <br>в документации</h2><span class="scenario-detail">Пять моделей двигателей <br>и шесть руководств с PDF-страницами</span><span class="tile-icon" aria-hidden="true">↗</span></button>
+      <button class="scenario" data-scenario="failed"><span class="scenario-tag">03 / КАЧЕСТВО ЗАПИСИ</span><h2>Разобрать <br>сбой проверки</h2><span class="scenario-detail">Повторная запись <br>без заключения о двигателе</span><span class="tile-icon" aria-hidden="true">↗</span></button>
+    </div><p class="task-footnote">Демонстрационные данные НейроДВС. Отправка заявки — после вашего подтверждения.</p></section>
+   </section>
+   <section class="chat-view" id="chat-view" hidden>
+    <div class="vehicle-bar"><div><span class="eyebrow">ТРАНСПОРТ И ПРОВЕРКА</span><div class="selectors"><label><span class="sr-only">Транспорт</span><select id="vehicle"></select></label><label><span class="sr-only">Диагностическая сессия</span><select id="session"></select></label></div></div><button id="diagnose" class="primary">Получить результат диагностики</button></div>
+    <div class="chat-columns"><div class="conversation"><div id="messages" class="messages" role="log" aria-label="Сообщения"></div><div class="composer-wrap"><div id="error" role="alert" hidden></div><form id="composer"><label for="prompt" class="sr-only">Вопрос механику</label><textarea id="prompt" rows="2" placeholder="Спросите о неисправности или найдите норматив…" maxlength="2000"></textarea><div class="composer-controls"><button type="button" id="dictate" class="quiet">Диктовка</button><label class="search-toggle"><input type="checkbox" id="search-mode"> Поиск по руководству</label><button class="send" type="submit" aria-label="Отправить вопрос">Отправить</button></div></form><p class="composer-note" id="composer-note">Нормативы и процедуры подтверждаются страницей PDF.</p></div></div><aside id="result-panel" class="result-panel" aria-label="Карточка результата"><div class="panel-title"><span class="eyebrow">РЕЗУЛЬТАТ И ИСТОЧНИКИ</span></div><div id="result-content"><p class="empty">Здесь появится результат выбранной проверки и страницы руководства.</p></div></aside></div>
+   </section>
+  </section>
+ </main>
+</div>
+<dialog id="page-dialog"><div class="dialog-header"><h2 id="page-title">Оригинал страницы</h2><button id="close-page" class="quiet">Закрыть</button></div><img id="page-image" alt="Оригинальная страница руководства"><p>Номер указан по порядку страниц PDF.</p></dialog>
+<dialog id="privacy-dialog"><div class="dialog-header"><h2>Хранение данных</h2><button data-close="privacy-dialog" class="quiet">Закрыть</button></div><p>Диалоги привязаны к случайному идентификатору в защищённом от JavaScript cookie этого браузера. Это гостевой профиль, без синхронизации между устройствами.</p><p>Сервер хранит сообщения, результаты и заявки в SQLite 30 дней с создания разговора. Просроченные записи недоступны сразу и удаляются при запуске и каждый час работы сервера. Можно удалить разговор вручную.</p><p>Удаление cookie лишает доступа к истории. На бесплатном стенде сохранность зависит от постоянного диска; пока размещение не проверено. Не вводите персональные данные. Внешняя модель при подключении получает текст диалога и найденные фрагменты.</p></dialog>
+<dialog id="voice-dialog"><div class="dialog-header"><h2>Голос</h2><button data-close="voice-dialog" class="quiet">Закрыть</button></div><div class="orb" id="orb" aria-hidden="true"><i></i><i></i><i></i></div><p id="voice-status" role="status">Голоса предоставляет ваше устройство.</p><label class="field">Голос<select id="voices"></select></label><label class="field">Громкость<input id="volume" type="range" min="0" max="1" step="0.05" value="0.5"></label><button id="voice-preview" class="primary">Послушать</button><button id="voice-stop" class="quiet">Остановить</button><label class="field">Распознанный текст<textarea id="voice-transcript" rows="3" maxlength="2000" placeholder="Здесь появится диктовка"></textarea></label><p>Vosk распознаёт речь на вашем устройстве. Первый запуск загружает около 46 МБ. Озвучивание и доступные голоса зависят от устройства; его речевой сервис может использовать сеть.</p></dialog>
+<dialog id="delete-dialog"><div class="dialog-header"><h2>Удалить разговор?</h2><button data-close="delete-dialog" class="quiet">Отмена</button></div><p id="delete-chat-name"></p><p>Сообщения и сохранённые черновики будут удалены из истории.</p><button id="delete-confirm" class="primary">Удалить разговор</button></dialog>
+</body></html>

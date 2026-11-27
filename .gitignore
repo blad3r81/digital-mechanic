@@ -1,0 +1,12 @@
+.venv/
+.env
+data/
+work/
+__pycache__/
+.pytest_cache/
+*.pyc
+vendor/organizer_mock/data/
+vendor/organizer_mock/.env
+docs/PROGRESS.md
+app/static/mobile-preview.html
+app/static/voice/runtime-test.*

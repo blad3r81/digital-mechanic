@@ -1,6 +1,8 @@
 # Архитектура прототипа
 
-Публичный адрес: https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site
+Публичный адрес: https://digital-mechanic.vercel.app
+
+Интерфейс: Vercel Hobby, статическая сборка из GitHub. API запросы проходят через Vercel Rewrites к Worker в Sites/Cloudflare. D1 и закрытое R2 остаются в Cloudflare; домен Vercel явно разрешён серверной проверкой Origin. Остальные сторонние Origin отклоняются.
 
 Браузер вызывает сервер агента по HTTPS. Сервер добавляет модель двигателя из оригинального `vehicles.json`, историю выбранного транспорта и только доступные этому гостевому профилю заявки. Claude Haiku 5.5 через ProxyAPI выбирает инструменты `diagnose`, `search_manuals`, `draft_ticket` и `vehicle_history`. Подтверждение отправки не является инструментом модели: его выполняет отдельное действие пользователя.
 

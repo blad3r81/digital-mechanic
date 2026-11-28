@@ -60,7 +60,7 @@ function renderHistory() {
 function sourceCard(source,selectable=true) {
   const card=node('article',undefined,'source-entry');
   const open=button('',()=>openPage(source),'source-card');
-  open.append(node('strong',source.manual),node('span',`PDF · страница ${source.pdf_page} ↗`));card.append(open);
+  open.append(node('strong',source.manual),node('span',`PDF · страница ${source.pdf_page}`));card.append(open);
   const details=node('details');details.append(node('summary','Показать фрагмент'),node('blockquote',source.quote,'source-quote'));card.append(details);
   if(selectable) {
     const label=node('label',undefined,'select-source');const check=node('input');check.type='checkbox';check.checked=state.selected.has(source.chunk_id);
@@ -142,6 +142,8 @@ function renderChat() {
   else panel.append(node('p','Результат появится после запроса диагностики.','empty'));
   const sources=state.chat.state.evidence || [];
   if(sources.length) {panel.append(node('h3','Источники'));for(const source of sources.slice(-3))panel.append(sourceCard(source,false));}
+  const latestDraft=state.chat.drafts?.at(-1);
+  if(latestDraft)panel.append(outputView({kind:'draft',draft_id:latestDraft.id,payload:latestDraft.payload}));
   if(diagnosis?.status==='anomaly' && sources.length) {
     const draft=button('Подготовить заявку',()=>{
       if(!state.selected.size){fail(new Error('Выберите подтверждающий фрагмент в сообщениях.'));return;}

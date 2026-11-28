@@ -281,7 +281,7 @@ export default {
   async fetch(request,env,ctx){
     const url=new URL(request.url),method=request.method;
     if(['POST','PUT','PATCH','DELETE'].includes(method)){
-      const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return json({detail:'Запрос с другого сайта отклонён.'},403);
+      const origin=request.headers.get('origin');if(origin&&origin!==url.origin&&origin!=='https://digital-mechanic.vercel.app')return json({detail:'Запрос с другого сайта отклонён.'},403);
       const n=Number(request.headers.get('content-length')||0);if(n>(url.pathname.startsWith('/__provision/')?120e6:16000))return json({detail:'Запрос слишком большой.'},413);
     }
     let token=(request.headers.get('cookie')||'').match(/(?:^|;\s*)mechanic_user=([a-zA-Z0-9_-]{32,64})(?:;|$)/)?.[1];const fresh=!token;if(fresh)token=id()+id().slice(0,12);

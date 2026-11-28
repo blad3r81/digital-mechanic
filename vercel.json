@@ -10,6 +10,10 @@
       "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/api/:path*"
     },
     {
+      "source": "/materials",
+      "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/materials/index.html"
+    },
+    {
       "source": "/materials/:path*",
       "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/materials/:path*"
     },

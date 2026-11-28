@@ -12,13 +12,29 @@ STOP = set('какой какая какие как что это при для 
 ALIASES = {'затяж':'затяж момент затяг','клапан':'клапан зазор','масл':'масл давлен смаз','топлив':'топлив форсунк насос','вкладыш':'вкладыш подшипник','коренн':'коренн подшипник','перегрев':'перегрев охлажд','грм':'газораспредел цепь натяж'}
 
 def tokens(text):
-    return [w[:6] for w in re.findall(r'[а-яёa-z0-9]+',text.lower().replace('ё','е')) if len(w)>2 and w not in STOP]
+    text=re.sub(r'(?<=[а-яё])-\s*\n\s*(?=[а-яё])','',text.lower())
+    words=re.findall(r'[а-яёa-z0-9]+',text.replace('ё','е'))
+    roots=('крыш','подшип','коренн','давлен','масл','зазор','клапан','затяж','затяг','теплов','форсунк','топлив','вкладыш','охлажд','перегрев','смаз','дым','выхлоп')
+    return [next((root for root in roots if w.startswith(root)),w[:6]) for w in words if len(w)>2 and w not in STOP]
+
+def relevance(query,text):
+    q=query.lower();t=re.sub(r'\s+',' ',text.lower());factor=1.0
+    if 'давлен' in q and 'масл' in q:
+        if re.search(r'давлен\w*\s+масл\w*',t):factor*=1.7
+        if 'систем' in t and ('смаз' in t or 'маслян' in t):factor*=1.25
+        if 'датчик' in t and 'датчик' not in q:factor*=.65
+        if 'фильтр' in t and 'герметич' in t and 'фильтр' not in q:factor*=.5
+    if re.search(r'рис\.\s*\d',t) and any(s in t for s in ('1 –','1–','1 -','1-')):factor*=.65
+    if ('затяж' in q or 'затяг' in q) and re.search(r'момент\w*\s+затяж',t):factor*=1.4
+    return factor
 
 def build():
     import pymupdf
     conn=sqlite3.connect(INDEX)
     conn.executescript('DROP TABLE IF EXISTS chunks; DROP TABLE IF EXISTS manuals; CREATE TABLE manuals(id TEXT PRIMARY KEY,title TEXT,file TEXT,pages INTEGER,sha256 TEXT); CREATE TABLE chunks(id INTEGER PRIMARY KEY,manual_id TEXT,page INTEGER,text TEXT,terms TEXT); CREATE INDEX chunk_manual ON chunks(manual_id);')
     report=[]
+    ocr_path=DATA/'ocr-review.json'
+    ocr={(x['manual_id'],x['pdf_page']):x for x in json.loads(ocr_path.read_text(encoding='utf-8'))} if ocr_path.exists() else {}
     for m in MANUALS:
         path=MANUALS_DIR/m['file']
         if not path.exists():
@@ -29,6 +45,9 @@ def build():
         for idx,page in enumerate(pdf):
             text=page.get_text(sort=True).replace('\x00','')
             if len(text.strip())<50: low.append(idx+1)
+            scan=ocr.get((m['id'],idx+1))
+            if len(text.strip())<50 and scan and scan['mean_word_confidence']>=70 and len(scan['ocr_text'])>300:
+                text='[Распознано OCR: численные значения сверяйте с оригиналом страницы.]\n'+scan['ocr_text']
             # Chunk within one PDF page; preserve verbatim text and units.
             paragraphs=text.split('\n\n')
             if len(paragraphs)<2: paragraphs=text.splitlines(keepends=True)
@@ -72,7 +91,7 @@ class Search:
             for term in expanded:
                 tf=r['terms'][term]
                 if tf: score+=math.log(1+(n-self.df[term]+.5)/(self.df[term]+.5))*tf*2.2/(tf+1.2*(.25+.75*dl/self.avg))
-            score*=len(matched)/len(original)
+            score*=len(matched)/len(original)*relevance(query,r['text'])
             if score>1.5:ranked.append((score,r))
         ranked.sort(key=lambda v:v[0],reverse=True)
         out=[];seen=set()
@@ -80,7 +99,10 @@ class Search:
             key=(r['manual_id'],r['page'])
             if key in seen:continue
             seen.add(key)
-            out.append({'chunk_id':r['id'],'manual_id':r['manual_id'],'manual':r['title'],'pdf_page':r['page'],'quote':r['text'].strip(),'score':round(score,3),'url':f"/api/manuals/{r['manual_id']}/pages/{r['page']}"})
+            quote=r['text'].strip()
+            visual=quote.startswith('[Распознано OCR:')
+            if visual:quote='Сканированная таблица на оригинале страницы. Численные значения автоматического OCR не используются как норматив; откройте PDF-страницу для проверки.'
+            out.append({'chunk_id':r['id'],'manual_id':r['manual_id'],'manual':r['title'],'pdf_page':r['page'],'quote':quote,'requires_visual_check':visual,'score':round(score,3),'url':f"/api/manuals/{r['manual_id']}/pages/{r['page']}"})
             if len(out)>=limit:break
         return out
 

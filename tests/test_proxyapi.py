@@ -55,6 +55,13 @@ def test_unapproved_provider_or_model_is_disabled(configured,monkeypatch):
     monkeypatch.setenv('MODEL_BASE_URL','https://unapproved.example/v1')
     assert not ProxyAPI().enabled
 
+def test_long_context_cannot_enter_a_more_expensive_tariff(configured):
+    def forbidden(request):raise AssertionError('Long context must be rejected before any network or reservation')
+    client=ProxyAPI(httpx.MockTransport(forbidden))
+    with pytest.raises(ProxyUnavailable,match='Контекст слишком большой'):
+        asyncio.run(client.complete([{'role':'user','content':'x'*90001}]))
+    assert not client.db_path.exists()
+
 def test_truncated_answer_is_not_reported_as_missing_documentation(configured):
     def handle(request):return httpx.Response(200,json={'choices':[{'finish_reason':'length','message':{'role':'assistant','content':None,'thinking_blocks':[{'signature':'synthetic-private-metadata'}]}}],
         'usage':{'prompt_tokens':100,'completion_tokens':1200}})

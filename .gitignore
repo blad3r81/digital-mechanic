@@ -10,3 +10,4 @@ vendor/organizer_mock/.env
 docs/PROGRESS.md
 app/static/mobile-preview.html
 app/static/voice/runtime-test.*
+cloud/

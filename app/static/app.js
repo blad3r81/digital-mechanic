@@ -84,6 +84,12 @@ function outputView(output) {
   const box=node('div');
   if(output.kind==='agent') {for(const item of output.outputs || [])box.append(outputView(item));if(output.text)box.append(node('p',output.text));return box;}
   if(output.kind==='diagnosis') {box.append(diagnosisCard(output));state.lastSpeech=output.text;}
+  else if(output.kind==='history') {
+    box.append(node('p',output.text));
+    if(typeof trendView==='function')box.append(trendView({vehicle_id:output.vehicle_id,sessions:output.sessions}));
+    const list=node('ul');for(const s of output.sessions || [])list.append(node('li',`${s.session_id} · ${new Date(s.checked_at).toLocaleDateString('ru-RU')} · ${s.status==='check_failed'?'Сбой записи':s.status==='normal'?'Норма':s.anomaly_title} · ${s.anomaly_score==null?'без оценки':s.anomaly_score.toFixed(2)}`));box.append(list);
+    box.append(node('p',output.tickets?.length?'Созданные заявки: '+output.tickets.map(t=>t.ticket_id).join(', '):'Созданных заявок в этом профиле пока нет.'));
+  }
   else if(output.kind==='sources' || output.kind==='answer') {
     if(output.text)box.append(node('p',output.text));
     const labels={causes:'Вероятные причины',risks:'Риски',checks:'Что проверить',repair:'Возможные действия'};
@@ -134,7 +140,7 @@ function renderChat() {
   if(diagnosis?.status==='anomaly' && sources.length) {
     const draft=button('Подготовить заявку',()=>{
       if(!state.selected.size){fail(new Error('Выберите подтверждающий фрагмент в сообщениях.'));return;}
-      runAction({action:'draft',chunk_ids:[...state.selected]});
+      runAction({action:'chat',text:'Подготовь заявку на дефектовку. Используй выбранные источники chunk_ids: '+[...state.selected].join(', ')+'. Отправку я подтвержу отдельно.'});
     },'primary');draft.disabled=state.busy;panel.append(draft);
     const mobileDraft=draft.cloneNode(true);mobileDraft.addEventListener('click',()=>draft.click());mobileDraft.classList.add('inline-draft');messages.append(mobileDraft);
   }
@@ -148,13 +154,18 @@ function setBusy(value) {
 }
 async function runAction(request) {
   if(state.busy || !state.chat)return;
-  $('error').hidden=true;const chatId=state.chat.id;setBusy(true);
+  $('error').hidden=true;const chatId=state.chat.id;const typedAtStart=$('prompt').value;setBusy(true);
   const pending=node('div','Механик разбирается в запросе…','pending');pending.setAttribute('role','status');$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
   try {
-    await api(`chats/${chatId}/actions`,{method:'POST',body:JSON.stringify(request)});
+    const output=await api(`chats/${chatId}/actions`,{method:'POST',body:JSON.stringify(request)});
     state.chat=await api('chats/'+chatId);
-    if(request.action==='chat' || request.action==='search')$('prompt').value='';
+    if(output.kind!=='unavailable' && $('prompt').value===typedAtStart && (request.text===typedAtStart || request.text?.endsWith(': '+typedAtStart)))$('prompt').value='';
     setBusy(false);renderChat();await refreshHistory();
+    const results=output.kind==='agent'?output.outputs||[]:[output];
+    if(results.some(item=>item.kind==='diagnosis')) {
+      const cards=$('messages').querySelectorAll('.message.assistant .verdict');const card=cards[cards.length-1];
+      if(card)$('messages').scrollTop+=card.getBoundingClientRect().top-$('messages').getBoundingClientRect().top-16;
+    }
   }catch(error){setBusy(false);fail(error);}
   finally {pending.remove();setBusy(false);}
 }
@@ -170,7 +181,7 @@ document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click
 $('vehicle').addEventListener('change',()=>{fillSessions();startChat();});
 $('session').addEventListener('change',()=>startChat());
 $('diagnose').addEventListener('click',()=>runAction({action:'chat',text:'Получи результат диагностики выбранной проверки. Для отклонения найди рекомендуемые проверки в руководстве.'}));
-$('composer').addEventListener('submit',event=>{event.preventDefault();const text=$('prompt').value.trim();if(text)runAction({action:$('search-mode').checked?'search':'chat',text});});
+$('composer').addEventListener('submit',event=>{event.preventDefault();const text=$('prompt').value.trim();if(text)runAction({action:'chat',text:$('search-mode').checked?'Найди ответ по руководству выбранного двигателя: '+text:text});});
 $('prompt').addEventListener('keydown',event=>{if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();$('composer').requestSubmit();}});
 document.querySelectorAll('[data-scenario]').forEach(el=>el.addEventListener('click',async()=>{
   if(state.busy || !state.vehicles.length)return;

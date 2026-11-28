@@ -78,7 +78,7 @@ def test_real_diagnosis_contract_and_engine(isolated,status):
 def test_confirmed_ticket_uses_real_receipt_and_no_double_submit(isolated,services):
     chat=chat_for('anomaly')
     asyncio.run(tools.diagnose(chat))
-    sources=tools.search_manuals(chat,'давление масла проверка')
+    sources=tools.search_manuals(chat,'топливная аппаратура проверка форсунок')
     assert sources['evidence']
     evidence=sources['evidence'][0]
     with httpx.Client(trust_env=False) as client:
@@ -97,7 +97,7 @@ def test_confirmed_ticket_uses_real_receipt_and_no_double_submit(isolated,servic
 def test_changed_diagnosis_blocks_old_draft(isolated):
     chat=chat_for('anomaly')
     asyncio.run(tools.diagnose(chat))
-    source=tools.search_manuals(chat,'давление масла')['evidence'][0]
+    source=tools.search_manuals(chat,'топливная аппаратура проверка форсунок')['evidence'][0]
     draft=tools.draft_ticket(chat,[source['chunk_id']])
     chat['state']['diagnosis']['status']='check_failed'
     with pytest.raises(HTTPException) as error:asyncio.run(tools.confirm_ticket(chat,draft['draft_id']))
@@ -106,9 +106,17 @@ def test_changed_diagnosis_blocks_old_draft(isolated):
 def test_unsubstantiated_operations_are_rejected(isolated):
     chat=chat_for('anomaly')
     asyncio.run(tools.diagnose(chat))
-    source=tools.search_manuals(chat,'давление масла')['evidence'][0]
+    source=tools.search_manuals(chat,'топливная аппаратура проверка форсунок')['evidence'][0]
     with pytest.raises(HTTPException) as error:
         tools.draft_ticket(chat,[source['chunk_id']],operations=['Синтетическая неподтверждённая операция XYZ123'])
+    assert error.value.status_code==422
+
+def test_unrelated_manual_procedure_cannot_become_a_fuel_system_ticket(isolated):
+    chat=chat_for('anomaly');asyncio.run(tools.diagnose(chat))
+    assert chat['state']['diagnosis']['anomaly_type']=='F08'
+    source={'chunk_id':999999,'manual':'Тест','pdf_page':1,'quote':'Проверить затяжку крышек коренных подшипников.'}
+    chat['state']['evidence']=[source]
+    with pytest.raises(HTTPException) as error:tools.draft_ticket(chat,[source['chunk_id']])
     assert error.value.status_code==422
 
 def test_all_six_manuals_indexed_and_engine_filter_is_enforced():

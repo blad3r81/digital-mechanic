@@ -9,6 +9,23 @@ from .rag import Search
 
 VEHICLES={v['vehicle_id']:v for v in json.loads(VEHICLES_PATH.read_text(encoding='utf-8'))['vehicles']}
 SEARCH=Search()
+FAULT_TERMS={
+ 'F01':('клапан','коромысл','газораспредел'), 'F02':('масл','смаз','вкладыш','подшипник'),
+ 'F03':('перегрев','охлажд','прокладк','температур'), 'F04':('ремн','ремен','шкив'),
+ 'F05':('генератор','заряд','электрооборуд'), 'F06':('сцеплен',), 'F07':('коробк','передач'),
+ 'F08':('топлив','форсунк','впрыск','тнвд'), 'F09':('турб','наддув'),
+ 'F10':('компрессор','гидроусил','рулев','гур'), 'F11':('рециркуляц','egr','егр'),
+ 'F12':('зажиган','свеч','искр'), 'F13':('бензин','топлив','форсунк','карбюратор'),
+ 'F14':('цеп','натяжител','газораспредел')}
+
+def vehicle_history(chat):
+    v=vehicle_pair(chat['vehicle_id'],chat['session_id'])
+    selected=next(s for s in v['sessions'] if s['session_id']==chat['session_id'])
+    history=[{k:s[k] for k in ('session_id','checked_at','status','anomaly_type','anomaly_title','anomaly_score','description')} for s in v['sessions'] if s['checked_at']<=selected['checked_at']]
+    with store.db() as db:
+        owner=db.execute('SELECT owner FROM chats WHERE id=?',(chat['id'],)).fetchone()
+        tickets=[dict(r) for r in db.execute("SELECT d.ticket_id,d.created FROM drafts d JOIN chats c ON c.id=d.chat_id WHERE c.owner=? AND c.vehicle_id=? AND c.expires>? AND d.status='created' ORDER BY d.created DESC LIMIT 5",(owner['owner'] if owner else '',chat['vehicle_id'],time.time()))]
+    return {'kind':'history','vehicle_id':v['vehicle_id'],'engine_model':v['engine_model'],'sessions':history,'tickets':tickets,'text':'История из vehicles.json организаторов и заявки этого гостевого профиля. Динамика anomaly_score не подтверждает конкретную поломку и не является вероятностью отказа.'}
 
 def vehicle_pair(vehicle_id,session_id):
     v=VEHICLES.get(vehicle_id)
@@ -63,6 +80,9 @@ def draft_ticket(chat,chunk_ids,operations=None,spare_parts=None,urgency='medium
     if not chunk_ids or any(i not in evidence for i in chunk_ids):
         raise HTTPException(422,'Сначала найдите и выберите подтверждающие фрагменты руководства.')
     selected=[evidence[i] for i in dict.fromkeys(chunk_ids)]
+    terms=FAULT_TERMS.get(d['anomaly_type'],())
+    if any(e.get('requires_visual_check') or not any(term in e['quote'].lower() for term in terms) for e in selected):
+        raise HTTPException(422,'Выбранные источники не подтверждают проверки по текущему типу отклонения. Найдите подходящую процедуру в руководстве; таблицу OCR сначала проверьте на оригинале.')
     # All technical work and parts must be verbatim source fragments, never free-form LLM inventions.
     ops=operations or ['Дефектовка по руководству: '+e['quote'] for e in selected[:1]]
     parts=spare_parts or []

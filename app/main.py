@@ -75,6 +75,16 @@ def health():return {'status':'ok','model_configured':agent.MODEL.enabled,'model
 def vehicles():
     return [{**{k:v[k] for k in ['vehicle_id','garage_no','make','model','engine_model']},'sessions':[{k:s[k] for k in ['session_id','checked_at','status','anomaly_score']} for s in v['sessions']]} for v in tools.VEHICLES.values()]
 
+@app.get('/api/manuals')
+def manuals():
+    import pymupdf
+    out=[]
+    for m in MANUALS:
+        path=MANUALS_DIR/m['file']
+        if path.exists():
+            with pymupdf.open(path) as pdf:out.append({**m,'pages':len(pdf)})
+    return out
+
 @app.get('/api/chats')
 def chats(request:Request):return store.list_chats(request.state.owner)
 

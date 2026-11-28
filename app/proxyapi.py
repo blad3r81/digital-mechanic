@@ -63,6 +63,8 @@ class ProxyAPI:
         payload={'model':self.name,'messages':messages,'max_tokens':4096,'reasoning_effort':'minimal','temperature':0}
         if tools:payload.update(tools=tools,tool_choice='auto')
         if response_format:payload['response_format']=response_format
+        if len(json.dumps(payload,ensure_ascii=False).encode())>90000:
+            raise ProxyUnavailable('Контекст слишком большой для выбранного тарифного предела. Начните новый разговор или сузьте вопрос. Запрос к модели не отправлен.')
         request_id,reserved=self.reserve(payload)
         try:
             async with httpx.AsyncClient(timeout=70,trust_env=False,transport=self.transport) as client:

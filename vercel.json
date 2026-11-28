@@ -1,0 +1,67 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build_vercel.mjs",
+  "installCommand": "",
+  "outputDirectory": "vercel-dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/api/:path*"
+    },
+    {
+      "source": "/materials/:path*",
+      "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/materials/:path*"
+    },
+    {
+      "source": "/cost.html",
+      "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/cost.html"
+    },
+    {
+      "source": "/economics.xlsx",
+      "destination": "https://digital-mechanic-demo.suzettearmstrong1943.chatgpt.site/economics.xlsx"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/static/voice/vosk-worker-0.0.8.js",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'none'"
+        }
+      ]
+    }
+  ]
+}

@@ -11,7 +11,12 @@ async function api(path,options={}) {
   if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'Запрос не выполнен. Проверьте выбранный транспорт и повторите попытку.');
   return data;
 }
-function sidebar(open) {$('sidebar').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));}
+function sidebar(open) {
+  const panel=$('sidebar'),restore=panel.contains(document.activeElement);
+  panel.classList.toggle('open',open);panel.inert=!open;
+  $('menu').setAttribute('aria-expanded',String(open));$('history-backdrop').hidden=!open;
+  if(open)$('sidebar-close').focus();else if(restore)$('menu').focus();
+}
 function showWelcome() {if(state.busy)return;state.chat=null;state.selected.clear();$('chat-view').hidden=true;$('welcome').hidden=false;sidebar(false);renderHistory();}
 function fillVehicles() {
   $('vehicle').replaceChildren(...state.vehicles.map(v=>{const o=node('option',`${v.garage_no} · ${[v.make,v.model].filter(Boolean).join(' ')} · ${v.vehicle_id}`);o.value=v.vehicle_id;return o;}));
@@ -175,6 +180,8 @@ $('page-image').addEventListener('error',()=>fail(new Error('Не удалось
 $('new-chat').addEventListener('click',showWelcome);
 $('menu').addEventListener('click',()=>sidebar(!$('sidebar').classList.contains('open')));
 $('sidebar-close').addEventListener('click',()=>sidebar(false));
+$('history-backdrop').addEventListener('click',()=>sidebar(false));
+document.addEventListener('focusin',event=>{if($('sidebar').classList.contains('open')&&!$('sidebar').contains(event.target))$('sidebar-close').focus();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')sidebar(false);});
 $('privacy').addEventListener('click',()=>$('privacy-dialog').showModal());
 document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>$(el.dataset.close).close()));

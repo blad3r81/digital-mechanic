@@ -207,7 +207,7 @@ async function agent(env,c,owner,chat,text,origin){
 function validTicket(b){
   return b&&typeof b.conclusion==='string'&&b.conclusion.trim()&&/^F(0[1-9]|1[0-4])$/.test(b.anomaly_type)&&['low','medium','high'].includes(b.urgency)&&Array.isArray(b.operations)&&b.operations.length&&b.operations.every(x=>typeof x==='string')&&Array.isArray(b.spare_parts)&&b.spare_parts.every(x=>typeof x==='string')&&Array.isArray(b.references)&&b.references.length&&b.references.every(x=>typeof x.manual==='string'&&x.manual.length&&Number.isInteger(x.pdf_page)&&x.pdf_page>=1);
 }
-const MIME={html:'text/html; charset=utf-8',js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',mp4:'video/mp4',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',gz:'application/gzip',bin:'application/octet-stream',txt:'text/plain; charset=utf-8'};
+const MIME={html:'text/html; charset=utf-8',js:'application/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',mp4:'video/mp4',jpg:'image/jpeg',png:'image/png',webp:'image/webp',svg:'image/svg+xml',pdf:'application/pdf',zip:'application/zip',woff2:'font/woff2',gz:'application/gzip',bin:'application/octet-stream',txt:'text/plain; charset=utf-8'};
 async function objectResponse(env,key,request,cache=false){
   const range=request.headers.get('range');const object=await env.BUCKET.get(key,range?{range:request.headers}:undefined);if(!object)fail(404,'Файл не найден.');
   const headers=new Headers({'Content-Type':MIME[key.split('.').pop()]||'application/octet-stream','Accept-Ranges':'bytes','ETag':object.httpEtag,'Cache-Control':cache?'public,max-age=3600':'private,no-store'});
@@ -273,6 +273,7 @@ async function route(request,env,ctx,owner){
     return objectResponse(env,`private/pages/${match[1]}/${Number(match[2])}.jpg`,request);
   }
   if(path.startsWith('/api/'))fail(404,'Не найдено.');
+  if((method==='GET'||method==='HEAD')&&path.startsWith('/materials/'))return objectResponse(env,'public'+(path==='/materials/'?'/materials/index.html':path),request,true);
   if((method==='GET'||method==='HEAD')&&(path==='/'||path.startsWith('/static/')||path==='/cost.html'||path==='/economics.xlsx'))return objectResponse(env,'public/'+(path==='/'?'index.html':path.slice(1)),request,path!=='/');
   fail(404,'Не найдено.');
 }
